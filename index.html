@@ -1,0 +1,654 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f1115" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>EskLa</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #181b21;
+      --card-2: #1f242d;
+      --border: #2a303c;
+      --text: #f3f5f8;
+      --muted: #8f9aa8;
+      --blue: #3b82f6;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 16px 14px 44px;
+    }
+
+    .view {
+      display: none;
+      animation: fadeIn 0.16s ease-out;
+    }
+    .view.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Typography & Layout */
+    h1, h2, h3, p { margin: 0; }
+    .muted { color: var(--muted); }
+    .small { font-size: 0.78rem; }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .header h2 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+    .card h3 {
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .row-between {
+      justify-content: space-between;
+    }
+    .row-center {
+      justify-content: center;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    /* HOME 3x2 FIXED GRID */
+    .home-header {
+      text-align: center;
+      margin: 10px 0 22px;
+    }
+    .home-header h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .home-header p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .home-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .home-tile {
+      background: linear-gradient(180deg, #1d2129 0%, #15181e 100%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.88rem;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+      min-height: 128px;
+      font-family: inherit;
+    }
+    .home-tile:active { transform: scale(0.97); }
+    .home-tile:hover { border-color: var(--blue); }
+    .home-tile svg {
+      width: 30px;
+      height: 30px;
+      stroke-width: 1.9;
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-sm { padding: 7px 11px; font-size: 0.8rem; border-radius: 10px; }
+    .btn-block { width: 100%; }
+    .btn-emerald { background: var(--emerald); border-color: #059669; color: #03150e; font-weight: 700; }
+    .btn-blue { background: var(--blue); border-color: #2563eb; color: #fff; font-weight: 700; }
+    .btn-amber { background: var(--amber); border-color: #d97706; color: #1a1102; font-weight: 700; }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+    .btn-ghost { background: transparent; border-color: var(--border); color: var(--muted); }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: #232833;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .badge-emerald { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.45); }
+    .badge-amber { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); }
+    .badge-blue { background: rgba(59, 130, 246, 0.18); color: #93c5fd; border-color: rgba(59, 130, 246, 0.45); }
+    .badge-red { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); }
+
+    /* Inputs */
+    label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      background: #111419;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--blue);
+    }
+    textarea {
+      min-height: 68px;
+      resize: vertical;
+    }
+
+    /* Tabs / Toggles */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      background: #111419;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 12px;
+    }
+    .tab {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      border-radius: 9px;
+      padding: 8px 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--card-2);
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    /* 8-dot progress counters */
+    .dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #111419;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .dot.filled {
+      background: var(--emerald);
+      border-color: #34d399;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.45);
+    }
+
+    /* Timers */
+    .timer-label {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    .timer-display {
+      text-align: center;
+      font-size: 2.75rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      margin: 6px 0 12px;
+    }
+
+    /* Sub-boxes & History */
+    .sub-box {
+      background: #111419;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .history-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+    .history-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .history-meta {
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+
+    /* Gym rows */
+    .gym-row {
+      display: grid;
+      grid-template-columns: auto 1fr 82px;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .gym-row:last-child { border-bottom: none; }
+    .gym-check {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--emerald);
+      cursor: pointer;
+    }
+
+    /* Roca route rows & photo */
+    .route-row {
+      display: grid;
+      grid-template-columns: 1.3fr 0.8fr 0.7fr auto;
+      gap: 6px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+    .thumb {
+      width: 68px;
+      height: 68px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-top: 6px;
+      cursor: pointer;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.92);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 100%;
+      max-height: 90vh;
+      border-radius: 12px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #232833;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 1000;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <!-- 1. HOME (view-home) — FIXED 3x2 GRID -->
+    <section id="view-home" class="view active">
+      <div class="home-header">
+        <h1>EskLa</h1>
+        <p>Planificación de escalada</p>
+      </div>
+
+      <div class="home-grid">
+        <!-- Row 1 Col 1 -->
+        <button type="button" class="home-tile" data-view="view-ciclo1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+          </svg>
+          <span>CICLO1 Resistencia</span>
+        </button>
+
+        <!-- Row 1 Col 2 -->
+        <button type="button" class="home-tile" data-view="view-fuerza">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6.5 6.5h11M6.5 17.5h11M3 10v4M21 10v4M6.5 4v16M17.5 4v16"/>
+          </svg>
+          <span>Ciclo de fuerza</span>
+        </button>
+
+        <!-- Row 2 Col 1 -->
+        <button type="button" class="home-tile" data-view="view-fr">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+          </svg>
+          <span>Ciclo de fuerza/resistencia</span>
+        </button>
+
+        <!-- Row 2 Col 2 -->
+        <button type="button" class="home-tile" data-view="view-tindeq">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>
+          </svg>
+          <span>Tindeq</span>
+        </button>
+
+        <!-- Row 3 Col 1 (Roca MUST be last in left column) -->
+        <button type="button" class="home-tile" data-view="view-roca">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#e2e8f0" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m8 3 4 8 5-5 5 15H2L8 3z"/>
+          </svg>
+          <span>Roca</span>
+        </button>
+
+        <!-- Row 3 Col 2 -->
+        <button type="button" class="home-tile" data-view="view-progreso">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+          </svg>
+          <span>Progreso personal</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. ROCA (view-roca) -->
+    <section id="view-roca" class="view">
+      <div class="header">
+        <div class="header-left">
+          <button type="button" class="btn btn-sm" data-view="view-home">← Inicio</button>
+          <h2>Roca</h2>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom: 10px;">Registrar salida</h3>
+        <div class="grid-2" style="margin-bottom: 10px;">
+          <div>
+            <label for="roca-date">Fecha</label>
+            <input type="date" id="roca-date" />
+          </div>
+          <div>
+            <label>Estilo</label>
+            <div class="tabs" style="margin-bottom: 0;">
+              <button type="button" class="tab active" id="roca-style-dep" data-roca-style="Deportiva">Deportiva</button>
+              <button type="button" class="tab" id="roca-style-clas" data-roca-style="Clásica">Clásica</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 10px;">
+          <div>
+            <label for="roca-school">Escuela</label>
+            <input type="text" id="roca-school" placeholder="Ej. Patones" />
+          </div>
+          <div>
+            <label for="roca-sector">Sector</label>
+            <input type="text" id="roca-sector" placeholder="Ej. El Melón" />
+          </div>
+        </div>
+
+        <div style="margin-bottom: 12px;">
+          <label for="roca-partner">Compañero</label>
+          <input type="text" id="roca-partner" placeholder="Nombre del compañero" />
+        </div>
+
+        <div class="row row-between" style="margin-bottom: 6px;">
+          <label style="margin: 0;">Vías escaladas</label>
+          <button type="button" class="btn btn-sm btn-ghost" id="btn-add-roca-route">+ Añadir vía</button>
+        </div>
+        <div id="roca-routes-container"></div>
+
+        <div style="margin-top: 10px;">
+          <label for="roca-photo">Foto de la salida (opcional)</label>
+          <input type="file" id="roca-photo" accept="image/*" style="font-size: 0.82rem; color: var(--muted);" />
+          <div id="roca-photo-preview"></div>
+        </div>
+
+        <button type="button" class="btn btn-emerald btn-block" style="margin-top: 14px;" id="btn-save-roca">
+          Guardar salida
+        </button>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom: 8px;">Historial de salidas</h3>
+        <div id="roca-history" class="muted">Sin salidas registradas todavía.</div>
+      </div>
+    </section>
+
+    <!-- 3. CICLO1 RESISTENCIA HUB (view-ciclo1) -->
+    <section id="view-ciclo1" class="view">
+      <div class="header">
+        <div class="header-left">
+          <button type="button" class="btn btn-sm" data-view="view-home">← Inicio</button>
+          <h2>CICLO1 Resistencia</h2>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row row-between">
+          <div>
+            <h3>Calentamiento</h3>
+            <p class="muted small" style="margin-top: 2px;">Movilidad 3:00 · Flossing 2:00 · 2 vías</p>
+          </div>
+          <button type="button" class="btn btn-sm btn-blue" data-view="view-calentamiento">Abrir</button>
+        </div>
+        <div class="row row-between" style="margin-top: 6px;">
+          <div class="dots" data-dots="calentamiento"></div>
+          <span class="badge" id="count-calentamiento">0/8</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row row-between">
+          <div>
+            <h3>Trabajo Específico</h3>
+            <p class="muted small" style="margin-top: 2px;">Sesión 1 (10/5) · Sesión 2 (Pirámide)</p>
+          </div>
+          <button type="button" class="btn btn-sm btn-blue" data-view="view-especifico">Abrir</button>
+        </div>
+        <div class="row row-between" style="margin-top: 6px;">
+          <div class="dots" data-dots="especifico"></div>
+          <span class="badge" id="count-especifico">0/8</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row row-between">
+          <div>
+            <h3>Gimnasio</h3>
+            <p class="muted small" style="margin-top: 2px;">Día 1 (Impar) · Día 2 (Par)</p>
+          </div>
+          <button type="button" class="btn btn-sm btn-blue" data-view="view-gimnasio">Abrir</button>
+        </div>
+        <div class="row row-between" style="margin-top: 6px;">
+          <div class="dots" data-dots="gimnasio"></div>
+          <span class="badge" id="count-gimnasio">0/8</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3A. CALENTAMIENTO (view-calentamiento) -->
+    <section id="view-calentamiento" class="view">
+      <div class="header">
+        <div class="header-left">
+          <button type="button" class="btn btn-sm" data-view="view-ciclo1">← Resistencia</button>
+          <h2>Calentamiento</h2>
+        </div>
+        <span class="badge badge-emerald" id="wu-header-count">0/8</span>
+      </div>
+
+      <div class="card">
+        <div class="row row-between" style="margin-bottom: 10px;">
+          <h3>Temporizador guiado</h3>
+          <span class="badge" id="wu-status-badge">Listo</span>
+        </div>
+
+        <div class="tabs">
+          <button type="button" class="tab active" id="wu-tab-movilidad">Movilidad (3:00)</button>
+          <button type="button" class="tab" id="wu-tab-flossing">Flossing (2:00)</button>
+        </div>
+
+        <div class="timer-label" id="wu-timer-label">Movilidad articular</div>
+        <div class="timer-display" id="wu-timer-display">03:00</div>
+
+        <div class="row row-center">
+          <button type="button" class="btn btn-sm btn-emerald" id="wu-toggle-btn">Iniciar</button>
+          <button type="button" class="btn btn-sm btn-ghost" id="wu-reset-btn">Reiniciar</button>
+        </div>
+        <div id="wu-next-wrap" style="display: none; margin-top: 10px;">
+          <button type="button" class="btn btn-blue btn-sm btn-block" id="wu-next-btn">
+            Siguiente: Flossing neural (2:00) →
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom: 10px;">Vías de calentamiento</h3>
+        <div style="margin-bottom: 10px;">
+          <label for="wu-date">Fecha</label>
+          <input type="date" id="wu-date" />
+        </div>
+        <div class="grid-2" style="margin-bottom: 10px;">
+          <div>
+            <label for="wu-route1">Vía 1 - Grado</label>
+            <input type="text" id="wu-route1" placeholder="Ej. V / 6a" />
+          </div>
+          <div>
+            <label for="wu-route2">Vía 2 - Grado</label>
+            <input type="text" id="wu-route2" placeholder="Ej. 6a+" />
+          </div>
+        </div>
+        <div>
+          <label for="wu-notes">Notas (opcional)</label>
+          <textarea id="wu-notes" placeholder="Sensaciones de dedos, temperatura..."></textarea>
+        </div>
+        <button type="button" class="btn btn-emerald btn-block" style="margin-top: 12px;" id="btn-save-wu">
+          Guardar sesión
+        </button>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom: 8px;">Historial de C
